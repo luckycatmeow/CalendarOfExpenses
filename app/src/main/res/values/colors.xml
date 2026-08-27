@@ -1,9 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="over_limit_red">#FF5252</color>
-    <color name="your_color_here">#3F51B5</color>
-    <color name="blue">#3F51B5</color>
-    <color name="header">#673AB7</color>
+    <color name="blue">#2196F3</color>
     <color name="anotherMonthsDaysLabelsColor">#77000000</color>
     <color name="fully_green">#4CAF50</color>
     <color name="light_green">#8BC34A</color>
@@ -13,7 +10,12 @@
     <color name="dark_red">#D32F2F</color>
     <color name="dark_burgundy">#4B0000</color>
     <color name="black">#000000</color>
-    <!-- Пример темно-бордового -->
+    <color name="app_bg_light_green">#E3F6E3</color>
+    <color name="calendar_header_green">#2E7D32</color>
+    <color name="top_button_yellow">#FFF3B0</color>
+    <color name="bottom_button_green">#2E7D32</color>
+    <color name="button_text_dark">#1B1B1B</color>
+    <color name="muted_green">#6FAF68</color>
 
 
 </resources>

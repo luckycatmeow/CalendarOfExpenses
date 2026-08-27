@@ -1,150 +1,97 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content">
+    android:layout_height="wrap_content"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:background="@color/app_bg_light_green">
 
     <LinearLayout
         android:orientation="vertical"
         android:padding="16dp"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="wrap_content"
+        android:textColor="@color/calendar_header_green">
 
         <TextView
-            android:id="@+id/label_obed"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Обед"
             android:textStyle="bold"
-            android:textSize="18sp"
+            android:textSize="16sp"
             android:layout_marginBottom="8dp"
-            tools:ignore="HardcodedText" />
-
+            android:textColor="@color/calendar_header_green"/>
 
         <RadioGroup
             android:id="@+id/radioGroup"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content">
+            android:layout_height="wrap_content"
+            android:textColor="@color/calendar_header_green">
 
             <RadioButton
                 android:id="@+id/radio_choice1"
-                android:layout_width="122dp"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:textStyle="bold"
                 android:text="400"
-                tools:ignore="HardcodedText" />
+                android:textColor="@color/calendar_header_green"/>
 
             <RadioButton
                 android:id="@+id/radio_choice2"
-                android:layout_width="121dp"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:textStyle="bold"
                 android:text="500"
-                tools:ignore="HardcodedText" />
+                android:textColor="@color/calendar_header_green"/>
 
             <RadioButton
                 android:id="@+id/radio_choice3"
-                android:layout_width="121dp"
-                android:layout_height="wrap_content"
-                android:text="700"
-                tools:ignore="HardcodedText" />
-
-            <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Другая сумма:"
-                android:layout_marginTop="16dp"/>
-            <EditText
-                android:id="@+id/edit_custom_lunch"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:inputType="numberDecimal"
-                tools:ignore="Autofill,LabelFor" />
-
+                android:textStyle="bold"
+                android:text="700"
+                android:textColor="@color/calendar_header_green"/>
         </RadioGroup>
 
-        <LinearLayout
-            android:orientation="horizontal"
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textStyle="bold"
+            android:text="Другая сумма:"
+            android:layout_marginTop="16dp"
+            android:textColor="@color/calendar_header_green"/>
+
+        <EditText
+            android:id="@+id/edit_custom_lunch"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp">
+            android:minHeight="48dp"
+            android:hint="Введите сумму"
+            android:inputType="numberDecimal"
+            android:textColor="@color/calendar_header_green"/>
 
-            <TextView
-                android:layout_width="0dp"
-                android:layout_weight="1"
-                android:layout_height="wrap_content"
-                android:text="Транспорт:"
-                tools:ignore="HardcodedText" />
-
-            <EditText
-                android:id="@+id/edit_transport"
-                android:layout_width="0dp"
-                android:layout_weight="2"
-                android:layout_height="wrap_content"
-                android:inputType="text"/>
-        </LinearLayout>
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Другие категории"
+            android:textStyle="bold"
+            android:layout_marginTop="16dp"
+            android:textColor="@color/calendar_header_green"/>
 
         <LinearLayout
-            android:orientation="horizontal"
+            android:id="@+id/categories_container"
+            android:orientation="vertical"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp">
+            android:textColor="@color/calendar_header_green"/>
 
-            <TextView
-                android:layout_width="0dp"
-                android:layout_weight="1"
-                android:layout_height="wrap_content"
-                android:text="Магазин:"
-                tools:ignore="HardcodedText" />
-
-            <EditText
-                android:id="@+id/edit_shop"
-                android:layout_width="0dp"
-                android:layout_weight="2"
-                android:layout_height="wrap_content"
-                android:inputType="text"/>
-        </LinearLayout>
-
-        <LinearLayout
-            android:orientation="horizontal"
-            android:layout_width="match_parent"
+        <Button
+            android:id="@+id/add_category_button"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp">
+            android:text="+ Добавить категорию"
+            android:layout_marginTop="12dp"
+            android:backgroundTint="@color/calendar_header_green"
+            android:textColor="@color/top_button_yellow"/>
 
-            <TextView
-                android:layout_width="0dp"
-                android:layout_weight="1"
-                android:layout_height="wrap_content"
-                android:text="Развлечения:"
-                tools:ignore="HardcodedText" />
-
-            <EditText
-                android:id="@+id/edit_entertainment"
-                android:layout_width="0dp"
-                android:layout_weight="2"
-                android:layout_height="wrap_content"
-                android:autofillHints=""
-                android:inputType="text"/>
-        </LinearLayout>
-
-        <LinearLayout
-            android:orientation="horizontal"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp">
-
-            <TextView
-                android:layout_width="0dp"
-                android:layout_weight="1"
-                android:layout_height="wrap_content"
-                android:text="Другое:"
-                tools:ignore="HardcodedText" />
-
-            <EditText
-                android:id="@+id/edit_other"
-                android:layout_width="0dp"
-                android:layout_weight="2"
-                android:layout_height="wrap_content"
-                android:inputType="text"
-                />
-        </LinearLayout>
     </LinearLayout>
 </ScrollView>

@@ -9,7 +9,9 @@ import android.icu.text.SimpleDateFormat
 import android.os.Bundle
 import android.provider.CalendarContract
 import android.util.Log
+import android.widget.Button
 import android.widget.EditText
+import android.widget.LinearLayout
 import android.widget.RadioButton
 import android.widget.TextView
 import android.widget.Toast
@@ -31,7 +33,13 @@ import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
-
+import android.widget.AutoCompleteTextView
+import android.widget.ArrayAdapter
+import com.github.mikephil.charting.charts.PieChart
+import com.github.mikephil.charting.data.PieData
+import com.github.mikephil.charting.data.PieDataSet
+import com.github.mikephil.charting.data.PieEntry
+import com.github.mikephil.charting.utils.ColorTemplate
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
@@ -87,16 +95,16 @@ class MainActivity : AppCompatActivity() {
 
     private fun showAddEventDialog() {
         val dialogView = layoutInflater.inflate(R.layout.dialog_add_expenses, null)
+
+        val container = dialogView.findViewById<LinearLayout>(R.id.categories_container)
+        val addButton = dialogView.findViewById<Button>(R.id.add_category_button)
+
         val radio1 = dialogView.findViewById<RadioButton>(R.id.radio_choice1)
         val radio2 = dialogView.findViewById<RadioButton>(R.id.radio_choice2)
         val radio3 = dialogView.findViewById<RadioButton>(R.id.radio_choice3)
         val editCustomLunch = dialogView.findViewById<EditText>(R.id.edit_custom_lunch)
-        val editTransport = dialogView.findViewById<EditText>(R.id.edit_transport)
-        val editShop = dialogView.findViewById<EditText>(R.id.edit_shop)
-        val editEntertainment = dialogView.findViewById<EditText>(R.id.edit_entertainment)
-        val editOther = dialogView.findViewById<EditText>(R.id.edit_other)
 
-        // Подставляем лимиты на обеды из настроек
+        // Лимиты
         val min = sharedPref.getFloat("limit_min", 400f).toInt()
         val avg = sharedPref.getFloat("limit_avg", 500f).toInt()
         val max = sharedPref.getFloat("limit_max", 700f).toInt()
@@ -118,39 +126,121 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        // функция добавления строки категории
+        fun addCategoryRow(name: String = "", amount: String = "") {
+            val row = layoutInflater.inflate(R.layout.item_category, container, false)
+
+            val nameEdit = row.findViewById<AutoCompleteTextView>(R.id.edit_category_name)
+            val amountEdit = row.findViewById<EditText>(R.id.edit_category_amount)
+
+            val defaultCategories = listOf("Транспорт", "Магазин", "Развлечения", "Другое")
+            val savedCategories = loadUserCategories()
+            val allCategories = (defaultCategories + savedCategories).distinct()
+
+            val adapter = ArrayAdapter(
+                this,
+                android.R.layout.simple_dropdown_item_1line,
+                allCategories
+            )
+
+            nameEdit.setAdapter(adapter)
+
+            // показываем список
+            nameEdit.setOnFocusChangeListener { _, hasFocus ->
+                if (hasFocus) nameEdit.showDropDown()
+            }
+
+            nameEdit.setOnClickListener {
+                nameEdit.showDropDown()
+            }
+
+            // правильная установка текста
+            nameEdit.setText(name, false)
+            amountEdit.setText(amount)
+
+            container.addView(row)
+        }
+        addButton.setOnClickListener {
+            addCategoryRow()
+        }
+        // базовые и  пользовательские категории
+        val defaultCategories = listOf("Транспорт", "Магазин", "Развлечения", "Другое")
+        val savedCategories = loadUserCategories()
+        val allCategories = (defaultCategories + savedCategories).distinct()
+        allCategories.forEach {
+            addCategoryRow(it)
+        }
+
         AlertDialog.Builder(this)
             .setTitle("Добавить трату")
             .setView(dialogView)
             .setPositiveButton("Добавить") { _, _ ->
-                // Сначала «Другая сумма», иначе выбранный лимит
+
+                val description = StringBuilder()
+                var total = 0.0
+
+                val newCategories = mutableListOf<String>()
+
+                // ОБЕД
                 val radioAmount = lastChecked
                     ?.text
                     ?.toString()
                     ?.toDoubleOrNull() ?: 0.0
+
                 val lunchAmount = editCustomLunch
                     .text
                     .toString()
                     .toDoubleOrNull() ?: radioAmount
 
-                val transport = editTransport.text.toString().toDoubleOrNull() ?: 0.0
-                val shop = editShop.text.toString().toDoubleOrNull() ?: 0.0
-                val entertainment = editEntertainment.text.toString().toDoubleOrNull() ?: 0.0
-                val other = editOther.text.toString().toDoubleOrNull() ?: 0.0
-
-                val description = buildString {
-                    if (lunchAmount > 0) append("Обед: $lunchAmount₽\n")
-                    if (transport > 0) append("Транспорт: $transport₽\n")
-                    if (shop > 0) append("Магазин: $shop₽\n")
-                    if (entertainment > 0) append("Развлечения: $entertainment₽\n")
-                    if (other > 0) append("Другое: $other₽")
+                if (lunchAmount > 0) {
+                    description.append("Обед: $lunchAmount₽\n")
+                    total += lunchAmount
                 }
-                val total = lunchAmount + transport + shop + entertainment + other
-                addEventToCalendar(description, total)
+
+                // ВСЕ КАТЕГОРИИ
+                for (i in 0 until container.childCount) {
+                    val row = container.getChildAt(i)
+
+                    val name = row.findViewById<EditText>(R.id.edit_category_name)
+                        .text.toString()
+
+                    val amount = row.findViewById<EditText>(R.id.edit_category_amount)
+                        .text.toString()
+                        .toDoubleOrNull() ?: 0.0
+
+                    // сохраняем категории
+                    if (name.isNotBlank()) {
+                        newCategories.add(name)
+                    }
+
+                    // добавляем в описание
+                    if (name.isNotBlank() && amount > 0) {
+                        description.append("$name: $amount₽\n")
+                        total += amount
+                    }
+                }
+
+                // сохраняем категории
+                saveUserCategories(newCategories)
+
+                addEventToCalendar(description.toString(), total)
             }
             .setNegativeButton("Отмена", null)
             .show()
     }
+    //сохранение категории пользователя
+    private fun saveUserCategories(newCategories: List<String>) {
+        val existing = sharedPref.getStringSet("user_categories", mutableSetOf()) ?: mutableSetOf()
 
+        val updated = existing.toMutableSet()
+        updated.addAll(newCategories)
+
+        sharedPref.edit().putStringSet("user_categories", updated).apply()
+    }
+    // загрузка категории пользователя
+    private fun loadUserCategories(): Set<String> {
+        return sharedPref.getStringSet("user_categories", emptySet()) ?: emptySet()
+    }
 
     private fun updateCalendarStyles() {
         try {
@@ -204,6 +294,12 @@ class MainActivity : AppCompatActivity() {
             binding.calendarView.setOnCalendarDayClickListener(object : OnCalendarDayClickListener {
                 override fun onClick(calendarDay: CalendarDay) {
                     selectedDateMillis = calendarDay.calendar.timeInMillis
+
+                    val selectedDay = CalendarDay(calendarDay.calendar)
+                    selectedDay.backgroundResource = R.color.top_button_yellow
+
+                    binding.calendarView.setCalendarDays(listOf(selectedDay))
+
                     updateFinancialStatusForSelectedDate()
                 }
             })
@@ -217,12 +313,16 @@ class MainActivity : AppCompatActivity() {
             }
         }
         updateFinancialStatus()
-
-        // Загрузка данных для текущего месяца в фоновом потоке
         loadMonthDataAsync(Calendar.getInstance().timeInMillis)
+
+        binding.statisticsButton.setOnClickListener {
+            if (selectedDateMillis == 0L) {
+                showToast("Сначала выберите дату")
+            } else {
+                showCategoryChartDialog()
+            }
+        }
     }
-
-
     // Обновлённый showAddIncomeDialog с заменой значений и пересчётом свободных денег и остатка
     @SuppressLint("MissingInflatedId")
     private fun showAddIncomeDialog() {
@@ -353,26 +453,26 @@ class MainActivity : AppCompatActivity() {
         val events = cachedEvents[getDayStartMillis(selectedDateMillis)] ?: emptyList()
         val daily = events.sumOf { it.amount }
 
-        // ✅ Траты с начала месяца по дату
+        // Траты с начала месяца по дату
         val monthTotal = calculateTotalFromMonthStart(selectedDateMillis)
 
-        // ✅ Доходы с начала месяца по дату
+        // Доходы с начала месяца по дату
         val totalIncome = calculateTotalIncomeToDate(selectedDateMillis)
 
-        // ✅ Начальный баланс
+        // Начальный баланс
         val balance = sharedPref.getFloat("balance_manual", 0f)
 
-        // ✅ Точный остаток = начальный + доходы - траты
+        // Точный остаток = начальный + доходы - траты
         val remaining = balance + totalIncome - monthTotal
 
-        // ✅ Дней до конца месяца
+        // Дней до конца месяца
         val daysRemaining =
             calendar.getActualMaximum(Calendar.DAY_OF_MONTH) - calendar.get(Calendar.DAY_OF_MONTH)
 
-        // ✅ Лимит
+        // Лимит
         val dailyLimit = sharedPref.getFloat("limit_total", 1000f)
 
-        // ✅ Расчёт свободных денег
+        // Расчёт свободных денег
         var freeMoney = remaining - dailyLimit * daysRemaining
         if (daily > 0) freeMoney -= dailyLimit
 
@@ -394,11 +494,11 @@ class MainActivity : AppCompatActivity() {
 
     private fun getColorResourceBasedOnLimit(dailyTotal: Double, limit: Double): Int {
         return when {
-            limit <= 0 -> R.color.fully_green
+            limit <= 0 -> R.color.muted_green
             else -> {
                 val ratio = dailyTotal / limit
                 when {
-                    ratio <= 1.0 -> R.color.fully_green            // до лимита включительно
+                    ratio <= 1.0 -> R.color.muted_green           // до лимита включительно
                     ratio <= 1.5 -> R.color.yellow                 // от лимита до +50%
                     ratio <= 2.0 -> R.color.orange                 // от +50% до +100%
                     ratio <= 3.0 -> R.color.red                    // от +100% до +200%
@@ -408,6 +508,104 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun calculateCategoryTotalsForMonth(dateMillis: Long): Map<String, Double> {
+        val result = mutableMapOf<String, Double>()
+
+        val calendar = Calendar.getInstance().apply {
+            timeInMillis = dateMillis
+        }
+
+        val month = calendar.get(Calendar.MONTH)
+        val year = calendar.get(Calendar.YEAR)
+
+        cachedEvents.forEach { (eventDateMillis, eventsList) ->
+            val eventCalendar = Calendar.getInstance().apply {
+                timeInMillis = eventDateMillis
+            }
+
+            val eventMonth = eventCalendar.get(Calendar.MONTH)
+            val eventYear = eventCalendar.get(Calendar.YEAR)
+
+            if (eventMonth == month && eventYear == year) {
+                eventsList.forEach { event ->
+                    val lines = event.description.split("\n")
+
+                    lines.forEach { line ->
+                        val regex = Regex("(.+):\\s*(\\d+(?:[.,]\\d+)?)")
+                        val match = regex.find(line)
+
+                        if (match != null) {
+                            val category = match.groupValues[1].trim()
+                            val amount = match.groupValues[2]
+                                .replace(",", ".")
+                                .toDoubleOrNull() ?: 0.0
+
+                            result[category] = (result[category] ?: 0.0) + amount
+                        }
+                    }
+                }
+            }
+        }
+
+        return result
+    }
+
+    private fun showCategoryChartDialog() {
+        val dialogView = layoutInflater.inflate(R.layout.dialog_category_chart, null)
+        val pieChart = dialogView.findViewById<PieChart>(R.id.categoryPieChart)
+
+        val categoryTotals = calculateCategoryTotalsForMonth(selectedDateMillis)
+
+        if (categoryTotals.isEmpty()) {
+            showToast("За этот месяц трат по категориям нет")
+            return
+        }
+
+        val entries = categoryTotals.map { (category, total) ->
+            PieEntry(total.toFloat(), category)
+        }
+
+        val dataSet = PieDataSet(entries, "Траты по категориям")
+        dataSet.colors = listOf(
+            android.graphics.Color.rgb(244, 67, 54),    // красный
+            android.graphics.Color.rgb(33, 150, 243),   // синий
+            android.graphics.Color.rgb(76, 175, 80),    // зеленый
+            android.graphics.Color.rgb(255, 193, 7),    // желтый
+            android.graphics.Color.rgb(156, 39, 176),   // фиолетовый
+            android.graphics.Color.rgb(255, 152, 0),    // оранжевый
+            android.graphics.Color.rgb(0, 188, 212),    // голубой
+            android.graphics.Color.rgb(121, 85, 72),    // коричневый
+            android.graphics.Color.rgb(96, 125, 139),   // серо-синий
+            android.graphics.Color.rgb(233, 30, 99)     // розовый
+        )
+        // суммы на диаграмме
+        dataSet.valueTextSize = 16f
+        dataSet.valueTypeface = android.graphics.Typeface.DEFAULT_BOLD
+        dataSet.valueTextColor = android.graphics.Color.BLACK
+
+        val pieData = PieData(dataSet)
+
+        pieChart.data = pieData
+        pieChart.setEntryLabelColor(android.graphics.Color.BLACK)
+        pieChart.setEntryLabelTextSize(15f)
+        pieChart.centerText = "Траты за месяц"
+        pieChart.setCenterTextSize(18f)
+        pieChart.setCenterTextColor(android.graphics.Color.BLACK)
+        pieChart.setHoleColor(
+            androidx.core.content.ContextCompat.getColor(this, R.color.app_bg_light_green)
+        )
+        pieChart.setBackgroundColor(android.graphics.Color.TRANSPARENT)
+
+        pieChart.description.isEnabled = false
+        pieChart.animateY(1000)
+        pieChart.invalidate()
+
+        AlertDialog.Builder(this)
+            .setTitle("Статистика за месяц")
+            .setView(dialogView)
+            .setPositiveButton("Закрыть", null)
+            .show()
+    }
 
     private fun getDayStartMillis(timeMillis: Long): Long {
         val cal = Calendar.getInstance().apply { timeInMillis = timeMillis }
@@ -467,13 +665,8 @@ class MainActivity : AppCompatActivity() {
                 if (checkCalendarPermission()) {
                     CoroutineScope(Dispatchers.IO).launch {
                         try {
-                            // 2. Удаляем события календаря (в фоновом потоке)
                             deleteAllCalendarEvents()
-
-                            // 3. Чистим SharedPreferences (оставляя только лимиты по умолчанию)
                             resetSharedPrefs()
-
-                            // 4. Обновляем UI в главном потоке
                             withContext(Dispatchers.Main) {
                                 cachedEvents = emptyMap()
                                 updateCalendarStyles()
@@ -594,12 +787,11 @@ class MainActivity : AppCompatActivity() {
                 val description =
                     it.getString(it.getColumnIndex(CalendarContract.Events.DESCRIPTION)) ?: ""
 
-                if (!description.contains("Обед") &&
-                    !description.contains("Транспорт") &&
-                    !description.contains("Магазин") &&
-                    !description.contains("Развлечения") &&
-                    !description.contains("Другое")
-                ) continue
+                val defaultCategories = listOf("Обед", "Транспорт", "Магазин", "Развлечения", "Другое")
+                val userCategories = loadUserCategories()
+                val allCategories = (defaultCategories + userCategories).distinct()
+
+                if (allCategories.none { category -> description.contains("$category:") }) continue
 
                 val amount = Regex("\\d+(?:[.,]\\d+)?")
                     .findAll(description)
@@ -711,13 +903,20 @@ class MainActivity : AppCompatActivity() {
         }
 
         // Подставим старые ПРЕДПОЛАГАЕМЫЕ значения
-        editBalance.setText(sharedPref.getFloat("balance_manual", 0f).toString())
-        editSalary.setText(sharedPref.getFloat("income_salary_forecast", 0f).toString())
-        editAdvance.setText(sharedPref.getFloat("income_advance_forecast", 0f).toString())
-        editZhkh.setText(sharedPref.getFloat("monthly_zhkh_forecast", 0f).toString())
-        editMortgage.setText(sharedPref.getFloat("monthly_mortgage_forecast", 0f).toString())
-        editCredit.setText(sharedPref.getFloat("monthly_credit_forecast", 0f).toString())
-        editOther.setText(sharedPref.getFloat("monthly_other_forecast", 0f).toString())
+        fun setIfNotZero(editText: EditText, value: Float) {
+            if (value != 0f) {
+                editText.setText(value.toString())
+            } else {
+                editText.setText("")
+            }
+        }
+        setIfNotZero(editBalance, sharedPref.getFloat("balance_manual", 0f))
+        setIfNotZero(editSalary, sharedPref.getFloat("income_salary_forecast", 0f))
+        setIfNotZero(editAdvance, sharedPref.getFloat("income_advance_forecast", 0f))
+        setIfNotZero(editZhkh, sharedPref.getFloat("monthly_zhkh_forecast", 0f))
+        setIfNotZero(editMortgage, sharedPref.getFloat("monthly_mortgage_forecast", 0f))
+        setIfNotZero(editCredit, sharedPref.getFloat("monthly_credit_forecast", 0f))
+        setIfNotZero(editOther, sharedPref.getFloat("monthly_other_forecast", 0f))
 
         updateTotals()
 

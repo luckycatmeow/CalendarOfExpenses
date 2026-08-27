@@ -3,17 +3,20 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:padding="16dp">
+    android:padding="16dp"
+    android:background="@color/app_bg_light_green">
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="@string/current_balance"/>
+        android:text="@string/current_balance"
+        android:textColor="@color/calendar_header_green"/>
 
     <EditText
         android:id="@+id/edit_balance"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:inputType="numberDecimal|numberSigned"
-        android:hint="@string/enter_amount"/>
+        android:hint="@string/enter_amount"
+        android:textColor="@color/calendar_header_green"/>
 </LinearLayout>

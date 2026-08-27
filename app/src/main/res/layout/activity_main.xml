@@ -4,20 +4,22 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="@color/app_bg_light_green">
 
     <!-- Верхние красные кнопки -->
 
     <!-- Метка под кнопками -->
+
     <Button
         android:id="@+id/setLimitButton"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="16dp"
-        android:layout_marginTop="16dp"
-        android:backgroundTint="@android:color/holo_red_light"
-        android:textColor="@color/black"
+        android:layout_marginTop="28dp"
+        android:backgroundTint="@color/top_button_yellow"
         android:text="Установить \n дневной лимит"
+        android:textColor="@color/calendar_header_green"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
@@ -25,11 +27,11 @@
         android:id="@+id/balanceButton"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
+        android:layout_marginTop="28dp"
         android:layout_marginEnd="16dp"
-        android:backgroundTint="@android:color/holo_red_light"
-        android:textColor="@color/black"
+        android:backgroundTint="@color/top_button_yellow"
         android:text="Доход и \n ежемес.расход"
+        android:textColor="@color/calendar_header_green"
         app:layout_constraintEnd_toEndOf="@+id/calendarView"
         app:layout_constraintTop_toTopOf="parent" />
 
@@ -49,14 +51,15 @@
         android:id="@+id/calendarView"
         android:layout_width="match_parent"
         android:layout_height="400dp"
-        android:layout_marginTop="4dp"
+        android:layout_marginTop="12dp"
         app:anotherMonthsDaysLabelsColor="@color/anotherMonthsDaysLabelsColor"
-        app:headerColor="@color/header"
+        app:headerColor="@color/calendar_header_green"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.0"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/setLimitButton"
-        app:todayLabelColor="@color/your_color_here" />
+        app:pagesColor="@color/app_bg_light_green"
+        app:todayLabelColor="@color/calendar_header_green" />
 
     <TextView
         android:id="@+id/eventsTextView"
@@ -87,20 +90,22 @@
         android:id="@+id/add_expenses"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="35dp"
-        android:textColor="@color/black"
+        android:layout_marginBottom="44dp"
         android:text="Добавить \n трату"
+        android:textColor="@color/top_button_yellow"
         app:layout_constraintBottom_toBottomOf="parent"
+        android:backgroundTint="@color/calendar_header_green"
         app:layout_constraintStart_toStartOf="parent" />
 
     <Button
         android:id="@+id/addIncomeButton"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="35dp"
-        android:textColor="@color/black"
+        android:layout_marginBottom="48dp"
         android:text="Добавить \n доход"
+        android:textColor="@color/top_button_yellow"
         app:layout_constraintBottom_toBottomOf="parent"
+        android:backgroundTint="@color/calendar_header_green"
         app:layout_constraintEnd_toEndOf="parent"
         tools:ignore="MissingConstraints" />
 
@@ -109,12 +114,25 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
-        android:layout_marginBottom="35dp"
-        android:textColor="@color/black"
+        android:layout_marginBottom="44dp"
         android:text="Сброс \n данных"
+        android:textColor="@color/top_button_yellow"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
+        android:backgroundTint="@color/calendar_header_green"
         tools:ignore="MissingConstraints" />
+
+    <Button
+        android:id="@+id/statisticsButton"
+        android:layout_width="50dp"
+        android:layout_height="55dp"
+        android:layout_marginTop="28dp"
+        android:backgroundTint="@color/calendar_header_green"
+        android:text=""
+        android:textColor="@color/top_button_yellow"
+        app:layout_constraintEnd_toStartOf="@id/balanceButton"
+        app:layout_constraintStart_toEndOf="@id/setLimitButton"
+        app:layout_constraintTop_toTopOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
